@@ -1,5 +1,6 @@
-# Cloudflare Workers 配置，线上已由deploy.yml接管，这里仅供本地测试
+# Workers Builds 从 GitHub main 分支部署。
 name = "cf-server-monitor"
+preview_urls = false
 main = "src/index.js"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -9,9 +10,9 @@ keep_vars = true
 # 定时任务配置（UTC）
 # - 每分钟：执行离线节点、资源告警
 # - 每小时：合并执行其他定时任务（表轮换、旧表清理、按配置时区/小时触发服务器到期检测）
-# - 注意同步修改deploy和index.js scheduled函数里面的值
+# - 整点任务复用分钟触发器，节约账户 Cron 额度。
 [triggers]
-crons = ["*/1 * * * *", "0 * * * *"]
+crons = ["*/1 * * * *"]
 
 [assets]
 directory = "./dist"

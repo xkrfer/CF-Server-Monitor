@@ -148,6 +148,19 @@ function seedSamples(broadcaster, serverId, values, now = Date.now()) {
   });
 }
 
+test('minute cron runs expiry checks only on the scheduled hour even with delayed delivery', async t => {
+  const messages = setup(t);
+  const db = makeDb(makeSettings({ expire_reminder: '2', expire_notification_time: '12' }), [
+    makeServer(1, { expire_date: '2026-10-23' })
+  ]);
+  const { env } = makeEnv(db);
+  const tick = scheduledTime => worker.scheduled({ cron: '*/1 * * * *', scheduledTime }, env, {});
+  await tick(NOW - 2 * MINUTE);
+  assert.equal(messages.length, 1);
+  await tick(NOW - MINUTE);
+  assert.equal(messages.length, 1);
+});
+
 test('minute cron shares one settings read, preserves refresh cadence and adds no requests or writes', async t => {
   const messages = setup(t);
   const db = makeDb(makeSettings(), [makeServer(1), makeServer(2, { offline_notify_disabled: '1' })]);

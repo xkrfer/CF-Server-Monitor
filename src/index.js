@@ -473,7 +473,8 @@ export default {
     const cron = event.cron;
     debug(`[Cron] 定时任务触发: ${cron}`);
 
-    const now = new Date();
+    // Cloudflare may deliver a tick late. Use its intended UTC minute.
+    const now = new Date(event.scheduledTime ?? Date.now());
     const day = now.getUTCDay();
     const hour = now.getUTCHours();
     const minute = now.getUTCMinutes();
@@ -493,7 +494,9 @@ export default {
         await checkResourceAlerts(env, { siteSettings });
         debug('[Cron] 资源负载告警检测完成');
       }
-    } else if (cron === '0 * * * *') {
+    }
+
+    if ((cron === '*/1 * * * *' && minute === 0) || cron === '0 * * * *') {
       if (day === 0 && hour === 0) {
         debug('[Cron] 开始执行每周数据清理任务（表轮换）');
         await weeklyCleanup(env.DB);

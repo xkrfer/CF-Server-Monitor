@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import { parse, compileScript } from 'vue/compiler-sfc'
 import { effectScope, onScopeDispose, reactive, ref, watch } from 'vue'
 import { passkeyErrorKey } from '../src/frontend/utils/passkeyErrors.js'
+import { nonCredentialAttrs } from '../src/frontend/utils/formFields.js'
 
 // Compile the actual component setup, replacing only its external browser and
 // network dependencies. No DOM or physical authenticator is needed to exercise
@@ -11,7 +12,7 @@ import { passkeyErrorKey } from '../src/frontend/utils/passkeyErrors.js'
 const source = fs.readFileSync(new URL('../src/frontend/views/admin/components/PasskeyManager.vue', import.meta.url), 'utf8')
 const script = compileScript(parse(source).descriptor, { id: 'passkey-manager-test' }).content
 const createComponent = new Function('dependencies', `
-  const { ref, watch, onScopeDispose, startRegistration, WebAuthnAbortService, http, passkeyErrorKey } = dependencies
+  const { ref, watch, onScopeDispose, startRegistration, WebAuthnAbortService, http, passkeyErrorKey, nonCredentialAttrs } = dependencies
   ${script.replace(/^import .* from ['"].*['"]\s*$/gm, '').replace('export default', 'return')}
 `)
 
@@ -30,7 +31,7 @@ function mount(t, handlers = {}) {
     trans: new Proxy({}, { get: (_, key) => String(key) })
   })
   const component = createComponent({
-    ref, watch, onScopeDispose, passkeyErrorKey,
+    ref, watch, onScopeDispose, passkeyErrorKey, nonCredentialAttrs,
     startRegistration: handlers.startRegistration || (async () => ({ id: 'key' })),
     WebAuthnAbortService: { cancelCeremony: () => { cancelled++ } },
     http: {
@@ -64,6 +65,19 @@ test('one registration flow passes the server options through for every authenti
   assert.equal(state.message.value, 'passkeyAdded')
   assert.equal(state.password.value, '')
   assert.equal(state.busy.value, false)
+})
+
+test('a silent password fill is picked up on demand and an empty field blocks registration', async t => {
+  const { state, calls } = mount(t)
+  state.passwordInput.value = { value: '', focus() {} }
+  await state.add()
+  assert.equal(state.message.value, 'passkeyPasswordRequired')
+  assert.ok(!calls.some(call => call.data.action === 'passkey_register_options'))
+  state.passwordInput.value.value = 'filled'
+  await state.add()
+  const begin = calls.find(call => call.data.action === 'passkey_register_options')
+  assert.equal(begin.data.password, 'filled')
+  assert.equal(state.password.value, '')
 })
 
 test('switching sites while registration options load does not open a stale device prompt', async t => {

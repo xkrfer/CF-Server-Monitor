@@ -22,6 +22,7 @@
           <input
             type="text"
             :value="name"
+            v-bind="nonCredentialAttrs"
             class="form-input"
             maxlength="100"
             :placeholder="trans.autoAddNamePlaceholder"
@@ -50,6 +51,7 @@
           <input
             type="text"
             :value="version"
+            v-bind="nonCredentialAttrs"
             class="form-input"
             :placeholder="trans.installVersionPlaceholder"
             @input="$emit('update:version', $event.target.value)"
@@ -69,6 +71,7 @@
             v-if="showCustomGhProxy"
             type="text"
             :value="ghProxy"
+            v-bind="nonCredentialAttrs"
             class="form-input mt-2"
             :placeholder="trans.ghProxyPlaceholder"
             @input="$emit('update:gh-proxy', $event.target.value)"
@@ -83,6 +86,7 @@
           <input
             type="text"
             :value="instance"
+            v-bind="nonCredentialAttrs"
             class="form-input"
             maxlength="32"
             :placeholder="trans.installInstancePlaceholder"
@@ -124,6 +128,7 @@
 </template>
 
 <script setup>
+import { nonCredentialAttrs } from '../../../utils/formFields.js'
 import { computed, ref, watch } from 'vue'
 import HelpTooltip from '../../../components/HelpTooltip.vue'
 import { hasInvalidInstanceChars } from '../../../utils/instance-command.js'

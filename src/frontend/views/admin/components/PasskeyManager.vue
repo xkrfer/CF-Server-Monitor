@@ -3,7 +3,7 @@
     <div class="section-title"><span>▸</span> {{ trans.passkeyTitle }}</div>
     <p class="passkey-hint">{{ trans.passkeyDescription }}</p>
     <p v-if="!available" class="passkey-hint">{{ trans.passkeySameOrigin }}</p>
-    <template v-else>
+    <template v-else-if="active">
       <p v-if="!credentials.length && !loading" class="passkey-hint">{{ trans.passkeyEmpty }}</p>
       <ul v-else class="passkey-list">
         <li v-for="key in credentials" :key="key.id" class="passkey-row">
@@ -13,14 +13,15 @@
       </ul>
       <div class="form-group">
         <label class="form-label" for="passkey-name">{{ trans.passkeyName }}</label>
-        <input id="passkey-name" v-model.trim="name" class="form-input" type="text" maxlength="80" :disabled="busy" :placeholder="trans.passkeyNamePlaceholder">
+        <input id="passkey-name" v-bind="nonCredentialAttrs" v-model.trim="name" class="form-input" type="text" maxlength="80" :disabled="busy" :placeholder="trans.passkeyNamePlaceholder">
       </div>
-      <div class="form-group">
+      <form id="passkey-verification" method="post" class="form-group" @submit.prevent>
+        <input type="text" hidden readonly autocomplete="username" name="username" :value="username">
         <label class="form-label" for="passkey-password">{{ trans.passkeyPassword }}</label>
-        <input id="passkey-password" v-model="password" class="form-input" type="password" autocomplete="current-password" :disabled="busy" :placeholder="trans.passkeyPassword">
-      </div>
+        <input ref="passwordInput" id="passkey-password" name="password" v-model="password" class="form-input" type="password" autocomplete="current-password" :disabled="busy" :placeholder="trans.passkeyPassword">
+      </form>
       <p class="passkey-hint">{{ trans.passkeyPasswordHint }}</p>
-      <button type="button" class="btn btn-primary" :disabled="busy || !password" @click="add">{{ busy ? '⏳' : '+' }} {{ trans.passkeyAdd }}</button>
+      <button type="button" class="btn btn-primary" :disabled="busy" @click="add">{{ busy ? '⏳' : '+' }} {{ trans.passkeyAdd }}</button>
       <p v-if="message" role="status" class="passkey-message">{{ message }}</p>
     </template>
   </div>
@@ -31,9 +32,11 @@ import { onScopeDispose, ref, watch } from 'vue'
 import { startRegistration, WebAuthnAbortService } from '@simplewebauthn/browser'
 import { http } from '../../../utils/http.js'
 import { passkeyErrorKey } from '../../../utils/passkeyErrors.js'
+import { nonCredentialAttrs } from '../../../utils/formFields.js'
 
 const props = defineProps({
   trans: { type: Object, required: true },
+  username: { type: String, default: '' },
   apiIndex: { type: Number, default: 0 },
   active: { type: Boolean, default: false },
   available: { type: Boolean, default: false }
@@ -42,6 +45,7 @@ const props = defineProps({
 const credentials = ref([])
 const name = ref('')
 const password = ref('')
+const passwordInput = ref(null)
 const message = ref('')
 const loading = ref(false)
 const busy = ref(false)
@@ -94,8 +98,16 @@ watch(() => [props.active, props.available, props.apiIndex], () => {
   load()
 }, { immediate: true, flush: 'sync' })
 
+const hasPassword = () => {
+  if (passwordInput.value) password.value = passwordInput.value.value
+  if (password.value) return true
+  message.value = props.trans.passkeyPasswordRequired
+  passwordInput.value?.focus()
+  return false
+}
+
 const add = async () => {
-  if (busy.value || !password.value || !props.available) return
+  if (busy.value || !props.available || !hasPassword()) return
   busy.value = true
   message.value = ''
   const index = props.apiIndex
@@ -131,11 +143,7 @@ const add = async () => {
 }
 
 const remove = async (key) => {
-  if (busy.value) return
-  if (!password.value) {
-    message.value = props.trans.passkeyPasswordRequired
-    return
-  }
+  if (busy.value || !hasPassword()) return
   if (!window.confirm(props.trans.passkeyDeleteConfirm)) return
   const index = props.apiIndex
   const context = contextVersion

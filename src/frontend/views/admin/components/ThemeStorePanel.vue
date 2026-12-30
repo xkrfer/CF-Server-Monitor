@@ -98,6 +98,8 @@
           </div>
           <input
             v-model.trim="themeSearch"
+            v-bind="nonCredentialAttrs"
+            :aria-label="trans.themeStoreSearch"
             type="search"
             class="form-input theme-search"
             :placeholder="trans.themeStoreSearch"
@@ -255,6 +257,7 @@
           <div class="theme-custom-form">
             <input
               v-model.trim="customThemeUrl"
+              v-bind="nonCredentialAttrs"
               type="text"
               class="form-input"
               placeholder="https://github.com/Author/theme/tree/commitid"
@@ -284,6 +287,7 @@
 </template>
 
 <script setup>
+import { nonCredentialAttrs } from '../../../utils/formFields.js'
 import { computed, ref, watch, reactive } from 'vue'
 import http from '../../../utils/http'
 import { currentLang } from '../../../utils/i18n'

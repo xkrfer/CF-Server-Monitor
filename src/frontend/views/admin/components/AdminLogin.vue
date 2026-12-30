@@ -4,10 +4,10 @@
       <div class="login-header">
         <div class="login-icon">🔐</div>
       </div>
-      <form @submit.prevent="$emit('login')">
+      <form id="admin-login" method="post" @submit.prevent="submitLogin">
         <div v-if="isMultipleMode" class="login-form-group">
-          <label class="login-label">{{ trans.apiEndpoint }}</label>
-          <select :value="selectedApiIndex" class="login-input" :disabled="loginLoading" @change="$emit('api-index-change', Number($event.target.value))">
+          <label for="login-endpoint" class="login-label">{{ trans.apiEndpoint }}</label>
+          <select id="login-endpoint" :value="selectedApiIndex" class="login-input" :disabled="loginLoading" @change="$emit('api-index-change', Number($event.target.value))">
             <option
               v-for="(base, index) in apiBases"
               :key="index"
@@ -18,14 +18,14 @@
           </select>
         </div>
         <div class="login-form-group">
-          <label class="login-label">{{ trans.username }}</label>
-          <input type="text" name="username" autocomplete="username" v-model="loginForm.username" required class="login-input" placeholder="admin">
+          <label for="login-username" class="login-label">{{ trans.username }}</label>
+          <input :key="selectedApiIndex" id="login-username" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" v-model="loginForm.username" required class="login-input" placeholder="admin">
         </div>
         <div class="login-form-group last">
-          <label class="login-label">{{ trans.password }}</label>
+          <label for="login-password" class="login-label">{{ trans.password }}</label>
           <div class="password-input-wrapper">
-            <input :type="passwordVisible.login ? 'text' : 'password'" name="password" autocomplete="current-password" v-model="loginForm.password" required class="login-input">
-            <button type="button" class="password-toggle" @click="$emit('toggle-password', 'login')">
+            <input :key="selectedApiIndex" id="login-password" :type="passwordVisible.login ? 'text' : 'password'" name="password" autocomplete="current-password" v-model="loginForm.password" required class="login-input" :placeholder="trans.loginPasswordPlaceholder">
+            <button type="button" class="password-toggle" :aria-label="trans.showPassword" :aria-pressed="passwordVisible.login" @click="$emit('toggle-password', 'login')">
               {{ passwordVisible.login ? '🙈' : '👁️' }}
             </button>
           </div>
@@ -46,7 +46,7 @@
 <script setup>
 import Footer from '../../../components/Footer.vue'
 
-defineProps({
+const props = defineProps({
   trans: { type: Object, required: true },
   isMultipleMode: { type: Boolean, default: false },
   apiBases: { type: Array, default: () => [] },
@@ -63,7 +63,15 @@ defineProps({
   turnstileVerified: { type: Boolean, default: false }
 })
 
-defineEmits(['login', 'passkey-login', 'toggle-password', 'api-index-change'])
+const emit = defineEmits(['login', 'passkey-login', 'toggle-password', 'api-index-change'])
+
+function submitLogin(event) {
+  // Some autofill providers set the DOM value without dispatching an input event.
+  const data = new FormData(event.currentTarget)
+  props.loginForm.username = data.get('username')
+  props.loginForm.password = data.get('password')
+  emit('login')
+}
 </script>
 
 <style scoped>

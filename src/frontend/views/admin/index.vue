@@ -1048,6 +1048,8 @@ const changeAdminPassword = ref(false)
 const clearAdminPasswordInputs = () => {
   settings.value.password = ''
   settings.value.confirm_password = ''
+  passwordVisible.password = false
+  passwordVisible.confirmPassword = false
 }
 
 const isAdminUsernameEmpty = () => !String(settings.value.username || '').trim()
@@ -1063,7 +1065,7 @@ const toggleAdminPasswordChange = () => {
   }
 }
 
-const { visibility: passwordVisible, toggle: togglePassword } = usePasswordVisibility([
+const { visibility: passwordVisible, toggle: togglePassword, reset: resetPasswordVisibility } = usePasswordVisibility([
   'login', 'tgBotToken', 'tgChatId', 'notificationWebhookUrl', 'smtpPassword', 'turnstileSecret', 'cloudflareToken', 'jwtSecret', 'ua', 'appPassword', 'password', 'confirmPassword'
 ])
 
@@ -1089,7 +1091,16 @@ const fetchPasskeyLoginOptions = async (apiIndex, includeTurnstile = true) => {
 }
 const preparedPasskeyOptions = createPasskeyLoginOptions(() => fetchPasskeyLoginOptions(selectedApiIndex.value, false))
 const canPreparePasskey = computed(() => loginConfigReady.value && !isLoggedIn.value && passkeyAvailable.value && !turnstileEnabled.value && !turnstileLoginEnabled.value)
-watch(selectedApiIndex, () => { loginConfigReady.value = false }, { flush: 'sync' })
+// Both the endpoint picker and route navigation change this ref.
+let loginSiteVersion = 0
+watch(selectedApiIndex, () => {
+  loginSiteVersion++
+  loginConfigReady.value = false
+  loginForm.value = { username: '', password: '' }
+  resetPasswordVisibility()
+  clearAdminPasswordInputs()
+  if (!isLoggedIn.value) clearTurnstile()
+}, { flush: 'sync' })
 watch(() => [selectedApiIndex.value, isLoggedIn.value, passkeyAvailable.value, loginConfigReady.value, turnstileEnabled.value, turnstileLoginEnabled.value], () => {
   passkeyLoginContext++
   preparedPasskeyOptions.clear()
@@ -1354,8 +1365,14 @@ const handleLogin = async () => {
     return
   }
 
+  const siteVersion = loginSiteVersion
   const result = await login(loginForm.value.username, loginForm.value.password, turnstileToken.value, selectedApiIndex.value)
+  if (siteVersion !== loginSiteVersion) {
+    loginLoading.value = false
+    return
+  }
   if (!result.error) {
+    if (result.data?.token) localStorage.setItem(STORAGE.JWT_TOKEN, result.data.token)
     await completeLogin()
   } else {
     loginError.value = result.status === 403 ? 'Please complete the verification' : trans.value.errorInvalidUsername

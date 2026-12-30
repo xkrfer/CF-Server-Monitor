@@ -10,29 +10,29 @@
       <div class="form-row">
         <div class="form-group flex-1">
           <label class="form-label">{{ trans.hostnameLabel }} <span class="required">*</span></label>
-          <input type="text" name="edit_name" autocomplete="off" v-model="editForm.name" class="form-input" placeholder="e.g. My Server">
+          <input type="text" name="edit_name" v-bind="nonCredentialAttrs" v-model="editForm.name" class="form-input" :placeholder="trans.serverNamePlaceholder">
         </div>
 
         <div class="form-group flex-1">
           <label class="form-label">{{ trans.groupName }}</label>
-          <input type="text" name="edit_server_group" autocomplete="off" v-model="editForm.server_group" class="form-input" placeholder="e.g. US VPS">
+          <input type="text" name="edit_server_group" v-bind="nonCredentialAttrs" v-model="editForm.server_group" class="form-input" :placeholder="trans.default">
         </div>
       </div>
       <div class="form-row">
         <div class="form-group flex-1">
           <label class="form-label">{{ trans.tags }}</label>
-          <input type="text" name="edit_tags" autocomplete="off" v-model="editForm.tags" class="form-input" :placeholder="trans.tagsPlaceholder">
+          <input type="text" name="edit_tags" v-bind="nonCredentialAttrs" v-model="editForm.tags" class="form-input" :placeholder="trans.tagsPlaceholder">
         </div>
 
         <div class="form-group flex-1">
           <label class="form-label">{{ trans.region }} CN/US/GB</label>
-          <input type="text" name="edit_region" autocomplete="off" v-model.trim="editForm.region" class="form-input" :placeholder="trans.regionPlaceholder">
+          <input type="text" name="edit_region" v-bind="nonCredentialAttrs" v-model.trim="editForm.region" class="form-input" :placeholder="trans.regionPlaceholder">
         </div>
       </div>
 
       <div class="form-group">
         <label class="form-label">{{ trans.note }}</label>
-        <textarea name="edit_note" autocomplete="off" v-model="editForm.note" class="form-textarea" rows="2" :placeholder="trans.notePlaceholder"></textarea>
+        <textarea name="edit_note" v-bind="nonCredentialAttrs" v-model="editForm.note" class="form-textarea" rows="2" :placeholder="trans.notePlaceholder"></textarea>
       </div>
 
       <div class="form-row mobile-two-row">
@@ -45,7 +45,7 @@
 
         <div class="form-group flex-1">
           <label class="form-label">{{ trans.price }}</label>
-          <input type="text" name="edit_price" autocomplete="off" inputmode="decimal" v-model="editForm.price" class="form-input" placeholder="40.00" @blur="normalizePriceInput">
+          <input type="text" name="edit_price" v-bind="nonCredentialAttrs" inputmode="decimal" v-model="editForm.price" class="form-input" placeholder="40.00" @blur="normalizePriceInput">
         </div>
 
         <div class="form-group flex-1">
@@ -64,7 +64,7 @@
       <div class="form-row mobile-two-row">
         <div class="form-group flex-1">
           <label class="form-label">{{ trans.trafficLimit }} (GB)</label>
-          <input type="number" name="edit_traffic_limit" autocomplete="off" v-model="editForm.traffic_limit" class="form-input" placeholder="e.g. 1000" min="0" step="1">
+          <input type="number" name="edit_traffic_limit" autocomplete="off" v-model="editForm.traffic_limit" class="form-input" placeholder="1000" min="0" step="1">
         </div>
         <div class="form-group flex-1">
           <label class="form-label">{{ trans.trafficCalcType }}</label>
@@ -90,7 +90,7 @@
             {{ trans.trafficAlertPercent }} (%)
             <HelpTooltip :text="trans.trafficAlertPercentTip" />
           </label>
-          <input type="number" name="edit_traffic_alert_percent" autocomplete="off" v-model="editForm.traffic_alert_percent" class="form-input" min="0" max="100" step="1">
+          <input type="number" name="edit_traffic_alert_percent" autocomplete="off" v-model="editForm.traffic_alert_percent" class="form-input" min="0" max="100" step="1" :placeholder="trans.trafficAlertPlaceholder">
         </div>
       </div>
 
@@ -151,7 +151,7 @@
             {{ trans.networkInterface }}
             <HelpTooltip :text="trans.networkInterfaceHint" />
           </label>
-          <input type="text" name="edit_interface" autocomplete="off" v-model.trim="editForm.interface" class="form-input" placeholder="eth0">
+          <input type="text" name="edit_interface" v-bind="nonCredentialAttrs" v-model.trim="editForm.interface" class="form-input" placeholder="eth0">
         </div>
         <div class="form-group flex-1">
           <label class="form-label">
@@ -175,7 +175,7 @@
             {{ settings.custom_ct_name || trans.customCt }}
             <HelpTooltip :text="trans.pingNodeTip" />
           </label>
-          <input type="text" name="edit_custom_ct" autocomplete="off" v-model.trim="editForm.custom_ct" :class="['form-input', { 'input-invalid': pingNodeErrors.custom_ct }]" :placeholder="settings.custom_ct || 'gd-ct-dualstack.ip.zstaticcdn.com'">
+          <input type="text" name="edit_custom_ct" v-bind="nonCredentialAttrs" v-model.trim="editForm.custom_ct" :class="['form-input', { 'input-invalid': pingNodeErrors.custom_ct }]" :placeholder="settings.custom_ct || 'gd-ct-dualstack.ip.zstaticcdn.com'">
           <p v-if="pingNodeErrors.custom_ct" class="text-red text-sm mt-1">{{ pingNodeErrors.custom_ct }}</p>
         </div>
         <div class="form-group flex-1">
@@ -183,7 +183,7 @@
             {{ settings.custom_cu_name || trans.customCu }}
             <HelpTooltip :text="trans.pingNodeTip" />
           </label>
-          <input type="text" name="edit_custom_cu" autocomplete="off" v-model.trim="editForm.custom_cu" :class="['form-input', { 'input-invalid': pingNodeErrors.custom_cu }]" :placeholder="settings.custom_cu || 'gd-cu-dualstack.ip.zstaticcdn.com'">
+          <input type="text" name="edit_custom_cu" v-bind="nonCredentialAttrs" v-model.trim="editForm.custom_cu" :class="['form-input', { 'input-invalid': pingNodeErrors.custom_cu }]" :placeholder="settings.custom_cu || 'gd-cu-dualstack.ip.zstaticcdn.com'">
           <p v-if="pingNodeErrors.custom_cu" class="text-red text-sm mt-1">{{ pingNodeErrors.custom_cu }}</p>
         </div>
       </div>
@@ -193,7 +193,7 @@
             {{ settings.custom_cm_name || trans.customCm }}
             <HelpTooltip :text="trans.pingNodeTip" />
           </label>
-          <input type="text" name="edit_custom_cm" autocomplete="off" v-model.trim="editForm.custom_cm" :class="['form-input', { 'input-invalid': pingNodeErrors.custom_cm }]" :placeholder="settings.custom_cm || 'gd-cm-dualstack.ip.zstaticcdn.com'">
+          <input type="text" name="edit_custom_cm" v-bind="nonCredentialAttrs" v-model.trim="editForm.custom_cm" :class="['form-input', { 'input-invalid': pingNodeErrors.custom_cm }]" :placeholder="settings.custom_cm || 'gd-cm-dualstack.ip.zstaticcdn.com'">
           <p v-if="pingNodeErrors.custom_cm" class="text-red text-sm mt-1">{{ pingNodeErrors.custom_cm }}</p>
         </div>
         <div class="form-group flex-1">
@@ -201,7 +201,7 @@
             {{ settings.custom_bd_name || 'BGP' }}
             <HelpTooltip :text="trans.pingNodeTip" />
           </label>
-          <input type="text" name="edit_custom_bd" autocomplete="off" v-model.trim="editForm.custom_bd" :class="['form-input', { 'input-invalid': pingNodeErrors.custom_bd }]" :placeholder="settings.custom_bd || 'ip.zstaticcdn.com'">
+          <input type="text" name="edit_custom_bd" v-bind="nonCredentialAttrs" v-model.trim="editForm.custom_bd" :class="['form-input', { 'input-invalid': pingNodeErrors.custom_bd }]" :placeholder="settings.custom_bd || 'ip.zstaticcdn.com'">
           <p v-if="pingNodeErrors.custom_bd" class="text-red text-sm mt-1">{{ pingNodeErrors.custom_bd }}</p>
         </div>
       </div>
@@ -211,7 +211,7 @@
             {{ settings[`${field}_name`] || `Node ${index + 1}` }}
             <HelpTooltip :text="trans.pingNodeTip" />
           </label>
-          <input type="text" :name="`edit_${field}`" autocomplete="off" v-model.trim="editForm[field]" :class="['form-input', { 'input-invalid': pingNodeErrors[field] }]" :placeholder="settings[field] || 'host[:port] / [IPv6]:port'">
+          <input type="text" :name="`edit_${field}`" v-bind="nonCredentialAttrs" v-model.trim="editForm[field]" :class="['form-input', { 'input-invalid': pingNodeErrors[field] }]" :placeholder="settings[field] || 'host[:port] / [IPv6]:port'">
           <p v-if="pingNodeErrors[field]" class="text-red text-sm mt-1">{{ pingNodeErrors[field] }}</p>
         </div>
       </div>
@@ -221,7 +221,7 @@
             {{ settings[`${field}_name`] || `Node ${index + 3}` }}
             <HelpTooltip :text="trans.pingNodeTip" />
           </label>
-          <input type="text" :name="`edit_${field}`" autocomplete="off" v-model.trim="editForm[field]" :class="['form-input', { 'input-invalid': pingNodeErrors[field] }]" :placeholder="settings[field] || 'host[:port] / [IPv6]:port'">
+          <input type="text" :name="`edit_${field}`" v-bind="nonCredentialAttrs" v-model.trim="editForm[field]" :class="['form-input', { 'input-invalid': pingNodeErrors[field] }]" :placeholder="settings[field] || 'host[:port] / [IPv6]:port'">
           <p v-if="pingNodeErrors[field]" class="text-red text-sm mt-1">{{ pingNodeErrors[field] }}</p>
         </div>
       </div>
@@ -271,6 +271,7 @@
 </template>
 
 <script setup>
+import { nonCredentialAttrs } from '../../../utils/formFields.js'
 import { computed, watch } from 'vue'
 import HelpTooltip from '../../../components/HelpTooltip.vue'
 import { PING_NODE_FIELDS, validatePingNode } from '../../../utils/pingNode.js'

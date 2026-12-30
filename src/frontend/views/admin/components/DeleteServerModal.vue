@@ -63,6 +63,7 @@
             v-if="showCustomGhProxy"
             type="text"
             :value="deleteGhProxy"
+            v-bind="nonCredentialAttrs"
             class="form-input mt-2"
             :placeholder="trans.ghProxyPlaceholder"
             @input="$emit('update:delete-gh-proxy', $event.target.value)"
@@ -79,6 +80,7 @@
           <input
             type="text"
             :value="deleteInstance"
+            v-bind="nonCredentialAttrs"
             class="form-input"
             maxlength="32"
             :disabled="deleteAllInstances"
@@ -125,6 +127,7 @@
 </template>
 
 <script setup>
+import { nonCredentialAttrs } from '../../../utils/formFields.js'
 import { computed, ref, watch } from 'vue'
 import HelpTooltip from '../../../components/HelpTooltip.vue'
 import { hasInvalidInstanceChars } from '../../../utils/instance-command.js'

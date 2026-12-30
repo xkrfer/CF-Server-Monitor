@@ -409,12 +409,8 @@ export const login = async (username, password, turnstileToken = '', apiIndex = 
   if (turnstileToken) {
     localStorage.setItem(STORAGE.TURNSTILE_TOKEN, turnstileToken)
   }
-  const result = await http.postByIndex('/admin/api', { action: 'login', username, password }, apiIndex, { autoRedirect: false })
-  
-  if (!result.error && result.data && result.data.token) {
-    localStorage.setItem(STORAGE.JWT_TOKEN, result.data.token)
-  }
-  return result
+  // The caller stores the token only if the selected site is still current.
+  return http.postByIndex('/admin/api', { action: 'login', username, password }, apiIndex, { autoRedirect: false })
 }
 
 export const logout = () => {

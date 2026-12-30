@@ -26,6 +26,7 @@
           <input
             type="text"
             :value="installVersion"
+            v-bind="nonCredentialAttrs"
             class="form-input"
             :placeholder="targetOs === 'docker' ? 'latest' : trans.installVersionPlaceholder"
             @input="$emit('update:install-version', $event.target.value)"
@@ -58,6 +59,7 @@
             v-if="showCustomGhProxy"
             type="text"
             :value="installGhProxy"
+            v-bind="nonCredentialAttrs"
             class="form-input mt-2"
             :placeholder="trans.ghProxyPlaceholder"
             @input="$emit('update:install-gh-proxy', $event.target.value)"
@@ -72,6 +74,7 @@
           <input
             type="text"
             :value="installInstance"
+            v-bind="nonCredentialAttrs"
             class="form-input"
             maxlength="32"
             :placeholder="trans.installInstancePlaceholder"
@@ -88,6 +91,7 @@
           <input
             type="text"
             :value="pingSource"
+            v-bind="nonCredentialAttrs"
             class="form-input"
             placeholder="192.0.2.10"
             @input="$emit('update:ping-source', $event.target.value)"
@@ -179,6 +183,7 @@
 </template>
 
 <script setup>
+import { nonCredentialAttrs } from '../../../utils/formFields.js'
 import { computed, ref, watch } from 'vue'
 import HelpTooltip from '../../../components/HelpTooltip.vue'
 import { hasInvalidInstanceChars } from '../../../utils/instance-command.js'

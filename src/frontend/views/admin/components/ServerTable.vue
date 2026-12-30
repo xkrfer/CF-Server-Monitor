@@ -10,7 +10,7 @@
     </div>
 
     <div class="toolbar">
-      <input type="text" v-model="newServerName" class="toolbar-input" :placeholder="'> ' + trans.serverName + '...'">
+      <input type="text" v-bind="nonCredentialAttrs" v-model="newServerName" class="toolbar-input" :aria-label="trans.serverName" :placeholder="'> ' + trans.serverName + '...'">
       <div class="toolbar-select-wrapper">
         <select v-model="selectedServerGroup" class="toolbar-select">
           <option v-for="group in serverGroupOptions" :key="group.value" :value="group.value">{{ group.label }}</option>
@@ -20,6 +20,8 @@
           v-if="showCustomServerGroup"
           type="text"
           v-model="newServerGroup"
+          v-bind="nonCredentialAttrs"
+          :aria-label="trans.groupName"
           class="toolbar-select toolbar-custom-input"
           :placeholder="trans.default || 'Default'"
         >
@@ -172,6 +174,7 @@
 </template>
 
 <script setup>
+import { nonCredentialAttrs } from '../../../utils/formFields.js'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { getFlagRegionCode, formatBytes } from '../../../utils/api'
 import { getPublicAssetUrl } from '../../../utils/config'

@@ -10,13 +10,13 @@
         <div class="batch-edit-section">
           <div class="section-subtitle">{{ trans.basicInfo || 'Basic' }}</div>
           <BatchEditField :enabled="enabled.server_group" :label="trans.groupName" @toggle="toggleField('server_group', $event)">
-            <input type="text" v-model="form.server_group" class="form-input" :disabled="!enabled.server_group" placeholder="Default">
+            <input type="text" v-bind="nonCredentialAttrs" v-model="form.server_group" class="form-input" :disabled="!enabled.server_group" :placeholder="trans.default">
           </BatchEditField>
           <BatchEditField :enabled="enabled.region" :label="`${trans.region} CN/US/GB`" @toggle="toggleField('region', $event)">
-            <input type="text" v-model.trim="form.region" class="form-input" :disabled="!enabled.region" :placeholder="trans.regionPlaceholder">
+            <input type="text" v-bind="nonCredentialAttrs" v-model.trim="form.region" class="form-input" :disabled="!enabled.region" :placeholder="trans.regionPlaceholder">
           </BatchEditField>
           <BatchEditField :enabled="enabled.tags" :label="trans.tags" @toggle="toggleField('tags', $event)">
-            <input type="text" v-model="form.tags" class="form-input" :disabled="!enabled.tags" :placeholder="trans.tagsPlaceholder">
+            <input type="text" v-bind="nonCredentialAttrs" v-model="form.tags" class="form-input" :disabled="!enabled.tags" :placeholder="trans.tagsPlaceholder">
           </BatchEditField>
         </div>
 
@@ -28,7 +28,7 @@
             </select>
           </BatchEditField>
           <BatchEditField :enabled="enabled.price" :label="trans.price" @toggle="toggleField('price', $event)">
-            <input type="text" v-model="form.price" class="form-input" :disabled="!enabled.price" placeholder="40.00">
+            <input type="text" v-bind="nonCredentialAttrs" inputmode="decimal" v-model="form.price" class="form-input" :disabled="!enabled.price" placeholder="40.00">
           </BatchEditField>
           <BatchEditField :enabled="enabled.billing_cycle" :label="trans.billingCycle" @toggle="toggleField('billing_cycle', $event)">
             <select v-model="form.billing_cycle" class="form-select" :disabled="!enabled.billing_cycle">
@@ -49,7 +49,7 @@
         <div class="batch-edit-section">
           <div class="section-subtitle">{{ trans.monthlyTraffic }}</div>
           <BatchEditField :enabled="enabled.traffic_limit" :label="`${trans.trafficLimit} (GB)`" @toggle="toggleField('traffic_limit', $event)">
-            <input type="number" v-model="form.traffic_limit" class="form-input" :disabled="!enabled.traffic_limit" min="0" step="1">
+            <input type="number" v-model="form.traffic_limit" class="form-input" :disabled="!enabled.traffic_limit" min="0" step="1" placeholder="1000">
           </BatchEditField>
           <BatchEditField :enabled="enabled.traffic_calc_type" :label="trans.trafficCalcType" @toggle="toggleField('traffic_calc_type', $event)">
             <select v-model="form.traffic_calc_type" class="form-select" :disabled="!enabled.traffic_calc_type">
@@ -66,13 +66,13 @@
             </select>
           </BatchEditField>
           <BatchEditField :enabled="enabled.traffic_alert_percent" :label="`${trans.trafficAlertPercent} (%)`" @toggle="toggleField('traffic_alert_percent', $event)">
-            <input type="number" v-model="form.traffic_alert_percent" class="form-input" :disabled="!enabled.traffic_alert_percent" min="0" max="100" step="1">
+            <input type="number" v-model="form.traffic_alert_percent" class="form-input" :disabled="!enabled.traffic_alert_percent" min="0" max="100" step="1" :placeholder="trans.trafficAlertPlaceholder" :title="trans.trafficAlertPercentTip">
           </BatchEditField>
           <BatchEditField :enabled="enabled.rx_correction" :label="`${trans.rxCorrection} (GB)`" @toggle="toggleField('rx_correction', $event)">
-            <input type="number" v-model="form.rx_correction" class="form-input" :disabled="!enabled.rx_correction" min="0" step="0.1">
+            <input type="number" v-model="form.rx_correction" class="form-input" :disabled="!enabled.rx_correction" min="0" step="0.1" placeholder="0">
           </BatchEditField>
           <BatchEditField :enabled="enabled.tx_correction" :label="`${trans.txCorrection} (GB)`" @toggle="toggleField('tx_correction', $event)">
-            <input type="number" v-model="form.tx_correction" class="form-input" :disabled="!enabled.tx_correction" min="0" step="0.1">
+            <input type="number" v-model="form.tx_correction" class="form-input" :disabled="!enabled.tx_correction" min="0" step="0.1" placeholder="0">
           </BatchEditField>
         </div>
 
@@ -113,26 +113,26 @@
             </select>
           </BatchEditField>
           <BatchEditField :enabled="enabled.interface" :label="trans.networkInterface" @toggle="toggleField('interface', $event)">
-            <input type="text" v-model.trim="form.interface" class="form-input" :disabled="!enabled.interface" placeholder="eth0">
+            <input type="text" v-bind="nonCredentialAttrs" v-model.trim="form.interface" class="form-input" :disabled="!enabled.interface" placeholder="eth0">
           </BatchEditField>
         </div>
 
         <div class="batch-edit-section">
           <div class="section-subtitle">{{ trans.pingNodes }}</div>
           <BatchEditField :enabled="enabled.custom_ct" :label="settings.custom_ct_name || trans.customCt" @toggle="toggleField('custom_ct', $event)">
-            <input type="text" v-model.trim="form.custom_ct" class="form-input" :disabled="!enabled.custom_ct" :placeholder="settings.custom_ct || 'gd-ct-dualstack.ip.zstaticcdn.com'">
+            <input type="text" v-bind="nonCredentialAttrs" v-model.trim="form.custom_ct" class="form-input" :disabled="!enabled.custom_ct" :placeholder="settings.custom_ct || 'gd-ct-dualstack.ip.zstaticcdn.com'">
           </BatchEditField>
           <BatchEditField :enabled="enabled.custom_cu" :label="settings.custom_cu_name || trans.customCu" @toggle="toggleField('custom_cu', $event)">
-            <input type="text" v-model.trim="form.custom_cu" class="form-input" :disabled="!enabled.custom_cu" :placeholder="settings.custom_cu || 'gd-cu-dualstack.ip.zstaticcdn.com'">
+            <input type="text" v-bind="nonCredentialAttrs" v-model.trim="form.custom_cu" class="form-input" :disabled="!enabled.custom_cu" :placeholder="settings.custom_cu || 'gd-cu-dualstack.ip.zstaticcdn.com'">
           </BatchEditField>
           <BatchEditField :enabled="enabled.custom_cm" :label="settings.custom_cm_name || trans.customCm" @toggle="toggleField('custom_cm', $event)">
-            <input type="text" v-model.trim="form.custom_cm" class="form-input" :disabled="!enabled.custom_cm" :placeholder="settings.custom_cm || 'gd-cm-dualstack.ip.zstaticcdn.com'">
+            <input type="text" v-bind="nonCredentialAttrs" v-model.trim="form.custom_cm" class="form-input" :disabled="!enabled.custom_cm" :placeholder="settings.custom_cm || 'gd-cm-dualstack.ip.zstaticcdn.com'">
           </BatchEditField>
           <BatchEditField :enabled="enabled.custom_bd" :label="settings.custom_bd_name || 'BGP'" @toggle="toggleField('custom_bd', $event)">
-            <input type="text" v-model.trim="form.custom_bd" class="form-input" :disabled="!enabled.custom_bd" :placeholder="settings.custom_bd || 'ip.zstaticcdn.com'">
+            <input type="text" v-bind="nonCredentialAttrs" v-model.trim="form.custom_bd" class="form-input" :disabled="!enabled.custom_bd" :placeholder="settings.custom_bd || 'ip.zstaticcdn.com'">
           </BatchEditField>
           <BatchEditField v-for="(field, index) in ['node_1', 'node_2', 'node_3', 'node_4']" :key="field" :enabled="enabled[field]" :label="settings[`${field}_name`] || `Node ${index + 1}`" @toggle="toggleField(field, $event)">
-            <input type="text" v-model.trim="form[field]" class="form-input" :disabled="!enabled[field]" :placeholder="settings[field] || 'host[:port] / [IPv6]:port'">
+            <input type="text" v-bind="nonCredentialAttrs" v-model.trim="form[field]" class="form-input" :disabled="!enabled[field]" :placeholder="settings[field] || 'host[:port] / [IPv6]:port'">
           </BatchEditField>
         </div>
 
@@ -168,6 +168,7 @@
 </template>
 
 <script setup>
+import { nonCredentialAttrs } from '../../../utils/formFields.js'
 import { computed } from 'vue'
 import BatchEditField from './BatchEditField.vue'
 import { currentLang } from '../../../utils/i18n.js'

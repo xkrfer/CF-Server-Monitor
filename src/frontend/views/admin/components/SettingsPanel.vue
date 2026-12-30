@@ -7,7 +7,7 @@
         <div class="form-row">
           <div class="form-group flex-1">
             <label class="form-label">{{ trans.siteTitle }}</label>
-            <input type="text" v-model="settings.site_title" class="form-input" :placeholder="'Cloudflare Server Monitor'">
+            <input type="text" v-bind="nonCredentialAttrs" v-model="settings.site_title" class="form-input" placeholder="Cloudflare Server Monitor">
           </div>
 
           <div class="form-group flex-1">
@@ -47,7 +47,7 @@
             </label>
             <div class="flex" style="gap:8px;">
               <div class="input-clear-wrap">
-                <input type="text" v-model="settings.custom_bg" class="form-input" placeholder="https://...">
+                <input type="text" v-bind="nonCredentialAttrs" v-model="settings.custom_bg" class="form-input" placeholder="https://...">
                 <button
                   v-if="settings.custom_bg"
                   type="button"
@@ -70,7 +70,7 @@
             </label>
             <div class="flex" style="gap:8px;">
               <div class="input-clear-wrap">
-                <input type="text" v-model="settings.custom_bg_mobile" class="form-input" placeholder="https://...">
+                <input type="text" v-bind="nonCredentialAttrs" v-model="settings.custom_bg_mobile" class="form-input" placeholder="https://...">
                 <button
                   v-if="settings.custom_bg_mobile"
                   type="button"
@@ -93,7 +93,7 @@
             </label>
             <div class="flex" style="gap:8px;">
               <div class="input-clear-wrap">
-                <input type="text" v-model="settings.favicon" class="form-input" placeholder="https://...">
+                <input type="text" v-bind="nonCredentialAttrs" v-model="settings.favicon" class="form-input" placeholder="https://...">
                 <button
                   v-if="settings.favicon"
                   type="button"
@@ -116,7 +116,7 @@
               {{ trans.cspStatic }}
               <HelpTooltip :text="trans.cspStaticTip" />
             </label>
-            <input type="text" v-model="settings.csp_static" class="form-input" placeholder="https://unpkg.com,https://cdn.jsdelivr.net" @blur="validateCspField('csp_static')">
+            <input type="text" v-bind="nonCredentialAttrs" v-model="settings.csp_static" class="form-input" placeholder="https://unpkg.com,https://cdn.jsdelivr.net" @blur="validateCspField('csp_static')">
             <p v-if="cspErrors.csp_static" class="text-danger text-sm">{{ cspErrors.csp_static }}</p>
           </div>
 
@@ -125,7 +125,7 @@
               {{ trans.cspApi }}
               <HelpTooltip :text="trans.cspApiTip" />
             </label>
-            <input type="text" v-model="settings.csp_api" class="form-input" placeholder="https://api.example.com" @blur="validateCspField('csp_api')">
+            <input type="text" v-bind="nonCredentialAttrs" v-model="settings.csp_api" class="form-input" placeholder="https://api.example.com" @blur="validateCspField('csp_api')">
             <p v-if="cspErrors.csp_api" class="text-danger text-sm">{{ cspErrors.csp_api }}</p>
           </div>
         </div>
@@ -140,13 +140,13 @@
               {{ trans.customHead }}
               <HelpTooltip :text="trans.cspWarning" />
             </label>
-            <textarea v-model="settings.custom_head" class="form-textarea" rows="3" placeholder="<link rel='stylesheet' href='...'">
+            <textarea v-bind="nonCredentialAttrs" v-model="settings.custom_head" class="form-textarea" rows="3" placeholder="<link rel='stylesheet' href='...'">
             </textarea>
           </div>
 
           <div class="form-group flex-1">
             <label class="form-label">{{ trans.customScript }}</label>
-            <textarea v-model="settings.custom_script" class="form-textarea" rows="3" placeholder="console.log('Hello');">
+            <textarea v-bind="nonCredentialAttrs" v-model="settings.custom_script" class="form-textarea" rows="3" placeholder="console.log('Hello');">
             </textarea>
           </div>
         </div>
@@ -157,7 +157,7 @@
               {{ trans.themeOptions }}
               <HelpTooltip :text="trans.themeOptionsTip" />
             </label>
-            <textarea v-model="settings.theme_options" class="form-textarea" rows="5" placeholder='{"mikus":1}'></textarea>
+            <textarea v-bind="nonCredentialAttrs" v-model="settings.theme_options" class="form-textarea" rows="5" placeholder='{"mikus":1}'></textarea>
           </div>
         </div>
 
@@ -237,12 +237,14 @@
 
         <div class="form-row">
           <div class="form-group flex-1">
-            <label class="form-label">
+            <label class="form-label" for="frontend-ws-timeout">
               {{ trans.frontendWsTimeoutMinutes }}
               <HelpTooltip :text="trans.frontendWsTimeoutMinutesTip" />
             </label>
             <input
+              id="frontend-ws-timeout"
               v-model.number="settings.frontend_ws_timeout_minutes"
+              :placeholder="trans.wsTimeoutPlaceholder"
               type="number"
               min="0"
               :max="FRONTEND_WS_TIMEOUT_MINUTES_MAX"
@@ -306,7 +308,7 @@
           <div class="form-group flex-1">
             <label class="form-label">{{ trans.telegramToken }}</label>
             <div class="password-input-wrapper">
-              <input type="text" name="tg_bot_token" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" v-model="settings.tg_bot_token" :class="['form-input', { 'secret-input-masked': !passwordVisible.tgBotToken }]" placeholder="Bot Token or Webhook URL">
+              <input type="text" name="tg_bot_token" v-bind="nonCredentialAttrs" v-model="settings.tg_bot_token" :class="['form-input', { 'secret-input-masked': !passwordVisible.tgBotToken }]" :placeholder="trans.botTokenPlaceholder">
               <button type="button" class="password-toggle" @click="$emit('toggle-password', 'tgBotToken')">
                 {{ passwordVisible.tgBotToken ? '🙈' : '👁️' }}
               </button>
@@ -316,7 +318,7 @@
           <div class="form-group flex-1">
             <label class="form-label">{{ trans.chatId }}</label>
             <div class="password-input-wrapper">
-              <input type="text" name="tg_chat_id" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" v-model="settings.tg_chat_id" :class="['form-input', { 'secret-input-masked': !passwordVisible.tgChatId }]" placeholder="Optional Chat ID">
+              <input type="text" name="tg_chat_id" v-bind="nonCredentialAttrs" v-model="settings.tg_chat_id" :class="['form-input', { 'secret-input-masked': !passwordVisible.tgChatId }]" :placeholder="trans.chatIdPlaceholder">
               <button type="button" class="password-toggle" @click="$emit('toggle-password', 'tgChatId')">
                 {{ passwordVisible.tgChatId ? '🙈' : '👁️' }}
               </button>
@@ -333,7 +335,7 @@
           <div class="form-row">
             <div class="form-group flex-1">
               <label class="form-label">{{ trans.smtpHost || 'SMTP Host' }}</label>
-              <input type="text" name="smtp_host" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" v-model.trim="smtpConfig.host" @blur="validateSmtpField('host')" class="form-input" placeholder="smtp.example.com">
+              <input type="text" name="smtp_host" v-bind="nonCredentialAttrs" v-model.trim="smtpConfig.host" @blur="validateSmtpField('host')" class="form-input" placeholder="smtp.example.com">
               <p v-if="smtpErrors.host" class="text-danger text-sm">{{ smtpErrors.host }}</p>
             </div>
 
@@ -342,7 +344,7 @@
                 {{ trans.smtpPort || 'Port' }}
                 <HelpTooltip :text="trans.smtpPortTip || 'Cloudflare Workers blocks port 25. Use 465 (implicit TLS) or 587 (STARTTLS).'" />
               </label>
-              <input type="number" name="smtp_port" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" v-model.trim="smtpConfig.port" @blur="validateSmtpField('port')" class="form-input" list="smtp-port-presets" placeholder="465">
+              <input type="number" name="smtp_port" v-bind="nonCredentialAttrs" v-model.trim="smtpConfig.port" @blur="validateSmtpField('port')" class="form-input" list="smtp-port-presets" placeholder="465">
               <datalist id="smtp-port-presets">
                 <option v-for="port in smtpPortPresets" :key="port" :value="port"></option>
               </datalist>
@@ -362,14 +364,14 @@
           <div class="form-row">
             <div class="form-group flex-1">
               <label class="form-label">{{ trans.smtpUser || 'Username' }}</label>
-              <input type="text" name="smtp_user" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" v-model.trim="smtpConfig.username" @blur="validateSmtpField('username')" class="form-input" placeholder="you@example.com">
+              <input type="text" name="smtp_user" v-bind="nonCredentialAttrs" v-model.trim="smtpConfig.username" @blur="validateSmtpField('username')" class="form-input" placeholder="you@example.com">
               <p v-if="smtpErrors.username" class="text-danger text-sm">{{ smtpErrors.username }}</p>
             </div>
 
             <div class="form-group flex-1">
               <label class="form-label">{{ trans.smtpPassword || 'Password' }}</label>
               <div class="password-input-wrapper">
-                <input type="text" name="smtp_password" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" v-model="smtpConfig.password" @blur="validateSmtpField('password')" :class="['form-input', { 'secret-input-masked': !passwordVisible.smtpPassword }]" placeholder="SMTP password / app password">
+                <input type="text" name="smtp_password" v-bind="nonCredentialAttrs" v-model="smtpConfig.password" @blur="validateSmtpField('password')" :class="['form-input', { 'secret-input-masked': !passwordVisible.smtpPassword }]" :placeholder="trans.smtpPasswordPlaceholder">
                 <button type="button" class="password-toggle" @click="$emit('toggle-password', 'smtpPassword')">
                   {{ passwordVisible.smtpPassword ? '🙈' : '👁️' }}
                 </button>
@@ -381,13 +383,13 @@
           <div class="form-row">
             <div class="form-group flex-1">
               <label class="form-label">{{ trans.smtpFrom || 'From' }}</label>
-              <input type="text" name="smtp_from" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" v-model.trim="smtpConfig.from" @blur="validateSmtpField('from')" class="form-input" placeholder="optional, defaults to username">
+              <input type="text" name="smtp_from" v-bind="nonCredentialAttrs" v-model.trim="smtpConfig.from" @blur="validateSmtpField('from')" class="form-input" :placeholder="trans.smtpFromPlaceholder">
               <p v-if="smtpErrors.from" class="text-danger text-sm">{{ smtpErrors.from }}</p>
             </div>
 
             <div class="form-group flex-1">
               <label class="form-label">{{ trans.smtpTo || 'Recipients' }}</label>
-              <input type="text" name="smtp_to" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" v-model.trim="smtpConfig.to" @blur="validateSmtpField('to')" class="form-input" placeholder="a@example.com,b@example.com">
+              <input type="text" name="smtp_to" v-bind="nonCredentialAttrs" v-model.trim="smtpConfig.to" @blur="validateSmtpField('to')" class="form-input" placeholder="a@example.com,b@example.com">
               <p v-if="smtpErrors.to" class="text-danger text-sm">{{ smtpErrors.to }}</p>
             </div>
           </div>
@@ -405,11 +407,7 @@
                 <input
                   type="text"
                   name="notification_webhook_url"
-                  autocomplete="off"
-                  data-lpignore="true"
-                  data-1p-ignore="true"
-                  data-bwignore="true"
-                  data-form-type="other"
+                  v-bind="nonCredentialAttrs"
                   v-model="settings.notification_webhook_url"
                   :class="['form-input', { 'secret-input-masked': !passwordVisible.notificationWebhookUrl }]"
                   placeholder="https://example.com/webhook"
@@ -442,6 +440,7 @@
             <div class="form-group flex-1">
               <label class="form-label">{{ trans.webhookHeaders || 'Headers' }}</label>
               <textarea
+                v-bind="nonCredentialAttrs"
                 v-model="settings.notification_webhook_headers"
                 class="form-textarea"
                 rows="4"
@@ -454,6 +453,7 @@
                 {{ settings.notification_webhook_method === 'GET' ? (trans.webhookParams || 'Query Params') : (trans.webhookBody || 'Body') }}
               </label>
               <textarea
+                v-bind="nonCredentialAttrs"
                 v-model="settings.notification_webhook_body"
                 class="form-textarea"
                 rows="6"
@@ -476,6 +476,7 @@
             <input
               v-if="showCustomNotificationTimezone"
               type="text"
+              v-bind="nonCredentialAttrs"
               v-model.trim="settings.notification_timezone"
               class="form-input mt-2"
               placeholder="Asia/Shanghai"
@@ -515,6 +516,7 @@
           <div class="form-group flex-1">
             <label class="form-label">{{ trans.notificationTemplate || 'Notification Template' }}</label>
             <textarea
+              v-bind="nonCredentialAttrs"
               v-model="settings.notification_template"
               class="form-textarea"
               rows="5"
@@ -562,6 +564,7 @@
                 <input
                   :ref="el => setResourceAlertRuleNameInput(rule.id, el)"
                   type="text"
+                  v-bind="nonCredentialAttrs"
                   v-model="rule.name"
                   class="form-input"
                   :placeholder="trans.resourceAlertRuleNamePlaceholder"
@@ -646,13 +649,13 @@
               {{ trans.turnstileSiteKey }}
               <HelpTooltip :text="trans.turnstileTip" />
             </label>
-            <input type="text" name="turnstile_site_key" autocomplete="off" v-model="settings.turnstile_site_key" class="form-input" :placeholder="trans.turnstileSiteKeyPlaceholder">
+            <input type="text" name="turnstile_site_key" v-bind="nonCredentialAttrs" v-model="settings.turnstile_site_key" class="form-input" :placeholder="trans.turnstileSiteKeyPlaceholder">
           </div>
 
           <div class="form-group flex-1">
             <label class="form-label">{{ trans.turnstileSecretKey }}</label>
             <div class="password-input-wrapper">
-              <input type="text" name="turnstile_secret_key" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" v-model="settings.turnstile_secret_key" :class="['form-input', { 'secret-input-masked': !passwordVisible.turnstileSecret }]" :placeholder="trans.turnstileSecretKeyPlaceholder">
+              <input type="text" name="turnstile_secret_key" v-bind="nonCredentialAttrs" v-model="settings.turnstile_secret_key" :class="['form-input', { 'secret-input-masked': !passwordVisible.turnstileSecret }]" :placeholder="trans.turnstileSecretKeyPlaceholder">
               <button type="button" class="password-toggle" @click="$emit('toggle-password', 'turnstileSecret')">
                 {{ passwordVisible.turnstileSecret ? '🙈' : '👁️' }}
               </button>
@@ -667,7 +670,7 @@
               <HelpTooltip :text="trans.jwtSecretTip" />
             </label>
             <div class="password-input-wrapper">
-              <input type="text" name="jwt_secret" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" v-model="settings.jwt_secret" :class="['form-input', { 'secret-input-masked': !passwordVisible.jwtSecret }]" placeholder="••••••••••••••••••••••••••••••••">
+              <input type="text" name="jwt_secret" v-bind="nonCredentialAttrs" v-model="settings.jwt_secret" :class="['form-input', { 'secret-input-masked': !passwordVisible.jwtSecret }]" :placeholder="trans.jwtSecretPlaceholder">
               <button type="button" class="password-toggle" @click="$emit('toggle-password', 'jwtSecret')">
                 {{ passwordVisible.jwtSecret ? '🙈' : '👁️' }}
               </button>
@@ -687,11 +690,7 @@
                 v-model.trim="settings.ua"
                 type="text"
                 name="ua"
-                autocomplete="off"
-                data-lpignore="true"
-                data-1p-ignore="true"
-                data-bwignore="true"
-                data-form-type="other"
+                v-bind="nonCredentialAttrs"
                 maxlength="100"
                 :class="['form-input', { 'secret-input-masked': !passwordVisible.ua, 'input-invalid': userAgentInvalid }]"
                 placeholder="cfsm"
@@ -715,11 +714,7 @@
                 v-model.trim="settings.app_password"
                 type="text"
                 name="app_password"
-                autocomplete="new-password"
-                data-lpignore="true"
-                data-1p-ignore="true"
-                data-bwignore="true"
-                data-form-type="other"
+                v-bind="nonCredentialAttrs"
                 :class="['form-input', { 'secret-input-masked': !passwordVisible.appPassword, 'input-invalid': appPasswordInvalid }]"
                 :placeholder="trans.appPasswordPlaceholder"
               >
@@ -739,7 +734,7 @@
         <div class="form-row">
           <div class="form-group flex-1">
             <label class="form-label">Cloudflare Account ID</label>
-            <input type="text" name="cloudflare_account_id" autocomplete="off" v-model="settings.cloudflare_account_id" class="form-input" :placeholder="trans.cloudflareAccountIdPlaceholder">
+            <input type="text" name="cloudflare_account_id" v-bind="nonCredentialAttrs" v-model="settings.cloudflare_account_id" class="form-input" :placeholder="trans.cloudflareAccountIdPlaceholder">
           </div>
 
           <div class="form-group flex-1">
@@ -748,7 +743,7 @@
               <HelpTooltip :text="trans.cloudflareTokenTip" />
             </label>
             <div class="password-input-wrapper">
-              <input type="text" name="cloudflare_token" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" v-model="settings.cloudflare_token" :class="['form-input', { 'secret-input-masked': !passwordVisible.cloudflareToken }]" :placeholder="trans.cloudflareTokenPlaceholder">
+              <input type="text" name="cloudflare_token" v-bind="nonCredentialAttrs" v-model="settings.cloudflare_token" :class="['form-input', { 'secret-input-masked': !passwordVisible.cloudflareToken }]" :placeholder="trans.cloudflareTokenPlaceholder">
               <button type="button" class="password-toggle" @click="$emit('toggle-password', 'cloudflareToken')">
                 {{ passwordVisible.cloudflareToken ? '🙈' : '👁️' }}
               </button>
@@ -764,19 +759,18 @@
 
       </div>
 
-      <div class="settings-section">
+      <form v-if="activeTab === 'settings'" id="admin-account" method="post" class="settings-section" @submit.prevent="submitSettings">
         <div class="section-title"><span>▸</span> {{ trans.adminLoginSettings }}</div>
 
         <div class="form-group">
-          <label class="form-label">{{ trans.username }}</label>
+          <label for="admin-username" class="form-label">{{ trans.username }}</label>
           <input
+            id="admin-username"
             type="text"
-            name="settings_admin_user"
-            autocomplete="off"
-            data-lpignore="true"
-            data-1p-ignore="true"
-            data-bwignore="true"
-            data-form-type="other"
+            name="username"
+            v-bind="changeAdminPassword ? { autocomplete: 'username' } : nonCredentialAttrs"
+            autocapitalize="none"
+            spellcheck="false"
             v-model="settings.username"
             class="form-input"
             placeholder="admin"
@@ -792,90 +786,60 @@
 
         <div v-if="changeAdminPassword" class="form-row">
           <div class="form-group flex-1">
-            <label class="form-label">{{ trans.password }}</label>
+            <label for="admin-new-password" class="form-label">{{ trans.newPassword }}</label>
             <div class="password-input-wrapper">
               <input
+                id="admin-new-password"
                 :type="passwordVisible.password ? 'text' : 'password'"
-                name="settings_admin_passphrase"
-                autocomplete="off"
-                data-lpignore="true"
-                data-1p-ignore="true"
-                data-bwignore="true"
-                data-form-type="other"
+                name="new-password"
+                autocomplete="new-password"
                 v-model="settings.password"
                 class="form-input"
-                :placeholder="settings.password_configured ? '••••••••' : ''"
+                :placeholder="trans.newPassword"
               >
-              <button type="button" class="password-toggle" @click="$emit('toggle-password', 'password')">
+              <button type="button" class="password-toggle" :aria-label="trans.showPassword" :aria-pressed="passwordVisible.password" @click="$emit('toggle-password', 'password')">
                 {{ passwordVisible.password ? '🙈' : '👁️' }}
               </button>
             </div>
           </div>
 
           <div class="form-group flex-1">
-            <label class="form-label">{{ trans.confirmPassword }}</label>
+            <label for="admin-confirm-password" class="form-label">{{ trans.confirmPassword }}</label>
             <div class="password-input-wrapper">
               <input
+                id="admin-confirm-password"
                 :type="passwordVisible.confirmPassword ? 'text' : 'password'"
-                name="settings_admin_passphrase_confirm"
-                autocomplete="off"
-                data-lpignore="true"
-                data-1p-ignore="true"
-                data-bwignore="true"
-                data-form-type="other"
+                name="confirm-password"
+                autocomplete="new-password"
                 v-model="settings.confirm_password"
                 class="form-input"
-                :placeholder="settings.password_configured ? '••••••••' : ''"
+                :placeholder="trans.confirmPassword"
               >
-              <button type="button" class="password-toggle" @click="$emit('toggle-password', 'confirmPassword')">
+              <button type="button" class="password-toggle" :aria-label="trans.showPassword" :aria-pressed="passwordVisible.confirmPassword" @click="$emit('toggle-password', 'confirmPassword')">
                 {{ passwordVisible.confirmPassword ? '🙈' : '👁️' }}
               </button>
             </div>
           </div>
         </div>
 
-      </div>
+      </form>
 
-      <PasskeyManager :trans="trans" :api-index="selectedApiIndex" :active="activeTab === 'settings'" :available="passkeyAvailable" />
+      <PasskeyManager :trans="trans" :username="settings.username" :api-index="selectedApiIndex" :active="activeTab === 'settings'" :available="passkeyAvailable" />
 
       <div class="settings-section">
         <div class="section-title"><span>▸</span> {{ trans.pingNodes }}</div>
 
         <div class="ping-node-grid">
-          <div class="ping-node-item">
-            <div class="ping-node-fields"><input type="text" v-model.trim="settings.custom_ct_name" class="form-input ping-node-name"><span class="ping-node-arrow">→</span>
-            <input type="text" v-model.trim="settings.custom_ct" :class="['form-input', { 'input-invalid': pingNodeErrors.custom_ct }]" placeholder="gd-ct-dualstack.ip.zstaticcdn.com">
-            </div><p v-if="pingNodeErrors.custom_ct" class="text-red text-sm mt-1">{{ pingNodeErrors.custom_ct }}</p>
-          </div>
-
-          <div class="ping-node-item">
-            <div class="ping-node-fields"><input type="text" v-model.trim="settings.custom_cu_name" class="form-input ping-node-name"><span class="ping-node-arrow">→</span>
-            <input type="text" v-model.trim="settings.custom_cu" :class="['form-input', { 'input-invalid': pingNodeErrors.custom_cu }]" placeholder="gd-cu-dualstack.ip.zstaticcdn.com">
-            </div><p v-if="pingNodeErrors.custom_cu" class="text-red text-sm mt-1">{{ pingNodeErrors.custom_cu }}</p>
-          </div>
-        </div>
-        <div class="ping-node-grid">
-          <div class="ping-node-item">
-            <div class="ping-node-fields"><input type="text" v-model.trim="settings.custom_cm_name" class="form-input ping-node-name"><span class="ping-node-arrow">→</span>
-            <input type="text" v-model.trim="settings.custom_cm" :class="['form-input', { 'input-invalid': pingNodeErrors.custom_cm }]" placeholder="gd-cm-dualstack.ip.zstaticcdn.com">
-            </div><p v-if="pingNodeErrors.custom_cm" class="text-red text-sm mt-1">{{ pingNodeErrors.custom_cm }}</p>
-          </div>
-
-          <div class="ping-node-item">
-            <div class="ping-node-fields"><input type="text" v-model.trim="settings.custom_bd_name" class="form-input ping-node-name"><span class="ping-node-arrow">→</span>
-            <input type="text" v-model.trim="settings.custom_bd" :class="['form-input', { 'input-invalid': pingNodeErrors.custom_bd }]" placeholder="ip.zstaticcdn.com">
-            </div><p v-if="pingNodeErrors.custom_bd" class="text-red text-sm mt-1">{{ pingNodeErrors.custom_bd }}</p>
-          </div>
-        </div>
-        <div class="ping-node-grid">
-          <div v-for="field in ['node_1', 'node_2']" :key="field" class="ping-node-item">
-            <div class="ping-node-fields"><input type="text" v-model.trim="settings[`${field}_name`]" class="form-input ping-node-name"><span class="ping-node-arrow">→</span><input type="text" v-model.trim="settings[field]" :class="['form-input', { 'input-invalid': pingNodeErrors[field] }]" placeholder="host[:port] / [IPv6]:port"></div>
-            <p v-if="pingNodeErrors[field]" class="text-red text-sm mt-1">{{ pingNodeErrors[field] }}</p>
-          </div>
-        </div>
-        <div class="ping-node-grid">
-          <div v-for="field in ['node_3', 'node_4']" :key="field" class="ping-node-item">
-            <div class="ping-node-fields"><input type="text" v-model.trim="settings[`${field}_name`]" class="form-input ping-node-name"><span class="ping-node-arrow">→</span><input type="text" v-model.trim="settings[field]" :class="['form-input', { 'input-invalid': pingNodeErrors[field] }]" placeholder="host[:port] / [IPv6]:port"></div>
+          <div v-for="field in PING_NODE_FIELDS" :key="field" class="ping-node-item">
+            <div class="ping-node-fields">
+              <input type="text" v-bind="nonCredentialAttrs" v-model.trim="settings[`${field}_name`]"
+                class="form-input ping-node-name" :name="`${field}_name`"
+                :placeholder="nodeLabel(field)" :aria-label="`${trans.nodeName}: ${nodeLabel(field)}`">
+              <input type="text" v-bind="nonCredentialAttrs" v-model.trim="settings[field]" :name="field"
+                :class="['form-input', { 'input-invalid': pingNodeErrors[field] }]"
+                :placeholder="nodePresets[field]?.host || 'host[:port] / [IPv6]:port'"
+                :aria-label="`${trans.nodeAddress}: ${nodeLabel(field)}`">
+            </div>
             <p v-if="pingNodeErrors[field]" class="text-red text-sm mt-1">{{ pingNodeErrors[field] }}</p>
           </div>
         </div>
@@ -884,7 +848,7 @@
 
     <div class="settings-save-bar">
       <span class="settings-save-hint">{{ trans.saveHint }}</span>
-      <button @click="$emit('save-settings')" class="btn btn-primary btn-lg" :disabled="saving || hasPingNodeErrors || userAgentInvalid || appPasswordInvalid">{{ saving ? '⏳' : '💾' }} {{ saving ? trans.saving : trans.saveConfig }}</button>
+      <button type="submit" form="admin-account" class="btn btn-primary btn-lg" :disabled="saving || hasPingNodeErrors || userAgentInvalid || appPasswordInvalid">{{ saving ? '⏳' : '💾' }} {{ saving ? trans.saving : trans.saveConfig }}</button>
     </div>
   </div>
 </template>
@@ -895,10 +859,18 @@ import HelpTooltip from '../../../components/HelpTooltip.vue'
 import PasskeyManager from './PasskeyManager.vue'
 import { FRONTEND_WS_TIMEOUT_MINUTES_MAX, HISTORY } from '../../../utils/constants.js'
 import { PING_NODE_FIELDS, validatePingNode } from '../../../utils/pingNode.js'
+import { nonCredentialAttrs } from '../../../utils/formFields.js'
 import { LANGUAGES, LANGUAGE_MAP } from '../../../locales'
 import { NOTIFICATION_LANGUAGE_CODES } from '../../../../shared/languages.js'
 
 const languages = LANGUAGES
+const nodePresets = computed(() => ({
+  custom_ct: { label: props.trans.customCt, host: 'gd-ct-dualstack.ip.zstaticcdn.com' },
+  custom_cu: { label: props.trans.customCu, host: 'gd-cu-dualstack.ip.zstaticcdn.com' },
+  custom_cm: { label: props.trans.customCm, host: 'gd-cm-dualstack.ip.zstaticcdn.com' },
+  custom_bd: { label: 'BGP', host: 'ip.zstaticcdn.com' }
+}))
+const nodeLabel = field => nodePresets.value[field]?.label || field.replace('node_', `${props.trans.node} `)
 
 // 自定义 UA 与 Cloudflare 放行规则的说明见 README「安全建议」章节。
 const CUSTOM_USER_AGENT_DOC_URL = 'https://github.com/huilang-me/CF-Server-Monitor#cloudflare-安全规则拦截'
@@ -930,6 +902,17 @@ const emit = defineEmits([
   'send-test-notification', 'query-d1-usage',
   'alert-message'
 ])
+
+function submitSettings(event) {
+  // Read generated passwords even when an extension did not trigger v-model.
+  if (props.changeAdminPassword) {
+    const data = new FormData(event.currentTarget)
+    props.settings.username = data.get('username')
+    props.settings.password = data.get('new-password')
+    props.settings.confirm_password = data.get('confirm-password')
+  }
+  emit('save-settings')
+}
 
 const isLocalHostname = (value) => {
   try {

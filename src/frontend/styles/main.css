@@ -2346,10 +2346,6 @@ body::before {
     font-weight: 600;
 }
 
-.ping-node-arrow {
-    display: none;
-}
-
 .ping-node-item .text-red {
     margin-bottom: 0;
 }
@@ -4960,22 +4956,19 @@ body.mikus-theme .mikus-stats-mascot-img {
    43. Password Input Toggle Styles
    -------------------------------------------------------------------------- */
 .password-input-wrapper {
-    position: relative;
     display: flex;
     align-items: center;
+    gap: 6px;
 }
 
 .password-input-wrapper .form-input,
 .password-input-wrapper .login-input {
-    padding-right: 40px;
+    min-width: 0;
     flex: 1;
 }
 
 .password-toggle {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
+    flex: none;
     background: transparent;
     border: none;
     cursor: pointer;

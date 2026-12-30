@@ -40,6 +40,7 @@
                 type="number"
                 :min="MIN_THREE_NET_PANEL_COUNT"
                 :max="MAX_THREE_NET_PANEL_COUNT"
+                :placeholder="String(DEFAULT_THREE_NET_PANEL_COUNT)"
                 step="1"
                 @input="applyDraftPreview"
               >
